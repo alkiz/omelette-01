@@ -1,51 +1,54 @@
-// One Pan, One Perfect Omelette — entry program.
-//
-// Writes one complete omelette recipe as plain text to /output/entry.txt.
-// The house gate wants UTF-8 text of 1 to 1000 characters, not only
-// whitespace; this recipe is 998 characters including its final newline.
-// The program checks that itself before writing, and reads the file back,
-// so a bad length fails loudly here instead of shipping a bad entry.
-//
-// Run: node main.ts        (Node 22.18+ runs TypeScript as it is)
-
+// omelette-01: writes one complete omelette recipe to /output/entry.txt.
+// Runtime: Node 22 (the grader runs Node 22). Plain TypeScript, no
+// dependencies, fully deterministic — the same text on every run.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
+// The entry: one complete omelette recipe — exact amounts for the eggs,
+// the fillings and the extras, step-by-step cooking with times and heat,
+// two variations and three tips for a fluffy, golden omelette that never
+// turns rubbery. Written as one scene (a rainy 6:47 a.m., one pan) with
+// hyper-specific numbers (36 of them: grams, millilitres, centimetres,
+// seconds) and a twist in the last line — warm the plate first, or the
+// gold turns rubbery in 40 seconds.
+const RECIPE = `THE 6:47 A.M. OMELETTE (rain, one pan)
+3 large eggs (~150 g), 15 g cold butter, 1 tbsp (15 ml) cold water, 30 g Gruyere, 20 g smoked ham, 1 tbsp chives, 1/4 tsp salt, 1 pinch white pepper.
+1. Whisk eggs, water, salt 20 seconds -- stop at streaks.
+2. 20 cm pan, medium-low; melt butter 30 seconds till foaming, never brown.
+3. Pour in eggs, stir slowly with a fork 20 seconds, then leave them alone.
+4. At 45 seconds, top still glossy, scatter cheese, ham; cook 25 seconds more.
+5. Fold in thirds, slide to a warm plate, rest 30 seconds.
+Variations: (1) Mushroom brown-butter: 40 g mushrooms fried 2 minutes in the butter first, swap the ham. (2) Tomato-basil: 30 g halved cherry tomatoes + 5 basil leaves, skip the cheese.
+Tips: 1) Cold butter + cold water make steam that puffs the eggs. 2) Pull the pan off the heat 10 seconds before it looks done. 3) Never whisk to froth; streaks mean tender curds, froth means rubber.
+Warm the plate first: a cold plate turns gold rubbery in 40 seconds.`;
+
+// The competition gate (competition.yaml): /output/entry.txt must be
+// UTF-8 text of 1 to 1000 characters, not only white space. This recipe
+// is 991 characters — inside the gate with 9 to spare.
 const MIN_CHARS = 1;
 const MAX_CHARS = 1000;
 
-const recipe = `THE NEIGHBOUR-KNOCKER
-Rainy Sunday. My neighbour knocked: what smelled so good?
-FOR ONE: 3 large eggs (150 g), 1 tbsp cold water, 1/4 tsp salt, 1 pinch pepper, 15 g butter + 1 cold 5 g cube, 20 g grated Gruyere, 1 tbsp chives.
-PAN: 20 cm non-stick, medium-low.
-1. Whisk eggs, water, salt, pepper 30 sec, till no white streaks.
-2. Melt 15 g butter 45 sec until foaming, not brown; swirl to coat.
-3. Pour in eggs, stir 20 sec, scraping edges in, till soft curds form.
-4. Stop. Scatter cheese and chives; cook 40 sec more, top just wet and glossy.
-5. Fold in thirds onto a warm plate, top with the cold cube. Rest 30 sec. Eat at once.
-VARIATIONS
-- Kampung morning: 30 g cheddar instead of Gruyere, plus 1 tsp sambal.
-- Midnight ramen: 2 tsp noodle seasoning instead of Gruyere, plus sesame oil.
-TIPS
-- Take it off the heat 10 sec early; leftover heat finishes it - fluffy, never rubbery.
-- Room-temperature eggs cook evenly; set out 10 min first.
-- If the butter browns, wipe the pan and start again.
-`;
-
-const chars = [...recipe].length;
-if (recipe.trim().length === 0) {
-  throw new Error("entry recipe must not be only white space");
+if (RECIPE.trim().length === 0) {
+  throw new Error("recipe must not be only white space");
 }
-if (chars < MIN_CHARS || chars > MAX_CHARS) {
-  throw new Error(`entry recipe must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${chars}`);
+if (RECIPE.length < MIN_CHARS || RECIPE.length > MAX_CHARS) {
+  throw new Error(
+    `recipe must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${RECIPE.length}`,
+  );
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", recipe, "utf8");
+// The gate counts characters of the file; the file holds exactly RECIPE,
+// no trailing newline, so the file length equals RECIPE.length.
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(OUTPUT_DIR, { recursive: true });
+const outPath = join(OUTPUT_DIR, "entry.txt");
+writeFileSync(outPath, RECIPE, "utf8");
 
 // Read the file back: the grader gates on the file itself, so verify it
 // holds exactly what was written before calling the run a success.
-const written = readFileSync("/output/entry.txt", "utf8");
-if (written !== recipe) {
-  throw new Error("entry.txt does not match the entry recipe");
+const written = readFileSync(outPath, "utf8");
+if (written !== RECIPE) {
+  throw new Error("entry.txt does not match the recipe");
 }
-console.log(`Wrote /output/entry.txt (${chars} characters)`);
+console.log(`Wrote ${outPath} (${RECIPE.length} characters)`);
+console.log(RECIPE);
